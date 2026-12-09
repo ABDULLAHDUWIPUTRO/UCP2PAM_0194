@@ -11,3 +11,4 @@ Backend ada di branch `backend`.
 - [x] Langkah 5: Model data User, Hewan, dan respons API dibuat sesuai kontrak backend.
 - [x] Langkah 6: ApiService (endpoint auth dan hewan), AuthInterceptor untuk token JWT, dan RetrofitClient dibuat.
 - [x] Langkah 7: TokenManager dengan DataStore dibuat untuk menyimpan sesi login (token JWT).
+- [x] Langkah 8: AuthRepository, HewanRepository, dan penanganan error API (Resource dan safeApiCall) dibuat.
