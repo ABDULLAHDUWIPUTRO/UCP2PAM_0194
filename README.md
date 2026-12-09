@@ -9,3 +9,4 @@ Backend ada di branch `backend`.
 - [x] Langkah 3: Dependency Retrofit, Coroutines, ViewModel, Navigation Compose, dan DataStore ditambahkan.
 - [x] Langkah 4: Izin internet, konfigurasi alamat API, dan struktur package MVVM ditambahkan.
 - [x] Langkah 5: Model data User, Hewan, dan respons API dibuat sesuai kontrak backend.
+- [x] Langkah 6: ApiService (endpoint auth dan hewan), AuthInterceptor untuk token JWT, dan RetrofitClient dibuat.
