@@ -10,9 +10,12 @@ import com.example.ternakku.TernakApplication
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
+            MainViewModel(ternakApplication().container.authRepository)
+        }
+        initializer {
             AuthViewModel(ternakApplication().container.authRepository)
         }
-        // ViewModel lain ditambahkan di langkah berikutnya
+        // ViewModel hewan ditambahkan di langkah berikutnya
     }
 }
 

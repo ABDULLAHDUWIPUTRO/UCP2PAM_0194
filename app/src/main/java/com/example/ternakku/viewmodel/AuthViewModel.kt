@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 
 data class AuthUiState(
     val isLoading: Boolean = false,
@@ -22,6 +24,17 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    // Nama pengguna yang sedang login (dari DataStore)
+    val username: StateFlow<String?> = repository.usernameFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun logout(onDone: () -> Unit) {
+        viewModelScope.launch {
+            repository.logout()
+            onDone()
+        }
+    }
 
     fun login(email: String, password: String) {
         val error = when {
