@@ -1,0 +1,7 @@
+# UCP2PAM_0194 - TernakKU Mobile
+
+Aplikasi mobile manajemen ternak (Kotlin, Jetpack Compose, MVVM, Navigation Compose).
+Backend ada di branch `backend`.
+
+## Progres
+- [x] Langkah 2: Project Android Studio TernakKU dibuat dengan Jetpack Compose dan berhasil dijalankan di emulator.
