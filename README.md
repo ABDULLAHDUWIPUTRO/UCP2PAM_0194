@@ -7,3 +7,4 @@ Backend ada di branch `backend`.
 - [x] Langkah 2: Project Android Studio TernakKU dibuat dengan Jetpack Compose dan berhasil dijalankan di emulator.
 - [x] Perbaikan: folder backend yang tidak sengaja ikut ter-commit dikeluarkan dari branch main.
 - [x] Langkah 3: Dependency Retrofit, Coroutines, ViewModel, Navigation Compose, dan DataStore ditambahkan.
+- [x] Langkah 4: Izin internet, konfigurasi alamat API, dan struktur package MVVM ditambahkan.
