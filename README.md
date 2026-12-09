@@ -8,3 +8,4 @@ Backend ada di branch `backend`.
 - [x] Perbaikan: folder backend yang tidak sengaja ikut ter-commit dikeluarkan dari branch main.
 - [x] Langkah 3: Dependency Retrofit, Coroutines, ViewModel, Navigation Compose, dan DataStore ditambahkan.
 - [x] Langkah 4: Izin internet, konfigurasi alamat API, dan struktur package MVVM ditambahkan.
+- [x] Langkah 5: Model data User, Hewan, dan respons API dibuat sesuai kontrak backend.
