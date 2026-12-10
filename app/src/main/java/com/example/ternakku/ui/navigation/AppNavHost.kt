@@ -65,6 +65,7 @@ fun AppNavHost(
         ) {
             HewanDetailScreen(
                 onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(Routes.edit(id)) },
                 onLoggedOut = goToLogin
             )
         }
@@ -74,6 +75,20 @@ fun AppNavHost(
                 onBack = { navController.popBackStack() },
                 onSaved = {
                     Toast.makeText(context, "Data hewan berhasil ditambahkan", Toast.LENGTH_SHORT).show()
+                    navController.popBackStack()
+                },
+                onLoggedOut = goToLogin
+            )
+        }
+
+        composable(
+            route = Routes.EDIT,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) {
+            HewanFormScreen(
+                onBack = { navController.popBackStack() },
+                onSaved = {
+                    Toast.makeText(context, "Data hewan berhasil diubah", Toast.LENGTH_SHORT).show()
                     navController.popBackStack()
                 },
                 onLoggedOut = goToLogin

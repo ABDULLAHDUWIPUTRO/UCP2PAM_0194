@@ -1,5 +1,6 @@
 package com.example.ternakku.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ternakku.data.model.HewanRequest
@@ -16,6 +17,9 @@ import java.util.Date
 import java.util.Locale
 
 data class HewanFormUiState(
+    val isEdit: Boolean = false,
+    val isLoadingData: Boolean = false,   // memuat data lama (mode ubah)
+    val loadError: String? = null,
     val nama: String = "",
     val jenis: String = "",
     val tanggalLahir: String = "",
@@ -31,10 +35,51 @@ data class HewanFormUiState(
     val sessionExpired: Boolean = false
 )
 
-class HewanFormViewModel(private val repository: HewanRepository) : ViewModel() {
+class HewanFormViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repository: HewanRepository
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HewanFormUiState())
+    // null = mode tambah; berisi id = mode ubah (dari route ubah/{id})
+    private val hewanId: Int? = savedStateHandle.get<Int>("id")
+
+    private val _uiState = MutableStateFlow(
+        HewanFormUiState(isEdit = hewanId != null, isLoadingData = hewanId != null)
+    )
     val uiState: StateFlow<HewanFormUiState> = _uiState.asStateFlow()
+
+    init {
+        if (hewanId != null) loadExisting()
+    }
+
+    fun loadExisting() {
+        val id = hewanId ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingData = true, loadError = null) }
+            when (val result = repository.getById(id)) {
+                is Resource.Success -> {
+                    val h = result.data
+                    _uiState.update {
+                        it.copy(
+                            isLoadingData = false,
+                            nama = h.nama,
+                            jenis = h.jenis,
+                            tanggalLahir = h.tanggalLahir?.take(10) ?: "",
+                            harga = h.harga.toString(),
+                            status = h.status
+                        )
+                    }
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isLoadingData = false,
+                        loadError = result.message,
+                        sessionExpired = result.sessionExpired
+                    )
+                }
+            }
+        }
+    }
 
     fun onNamaChange(value: String) =
         _uiState.update { it.copy(nama = value, namaError = null, errorMessage = null) }
@@ -90,7 +135,12 @@ class HewanFormViewModel(private val repository: HewanRepository) : ViewModel() 
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
-            when (val result = repository.create(request)) {
+            val result = if (hewanId == null) {
+                repository.create(request)
+            } else {
+                repository.update(hewanId, request)
+            }
+            when (result) {
                 is Resource.Success ->
                     _uiState.update { it.copy(isSaving = false, saveSuccess = true) }
                 is Resource.Error ->

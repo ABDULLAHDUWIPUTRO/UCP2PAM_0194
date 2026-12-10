@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.data.model.HewanStatus
@@ -39,11 +41,17 @@ import com.example.ternakku.viewmodel.HewanDetailViewModel
 @Composable
 fun HewanDetailScreen(
     onBack: () -> Unit,
+    onEdit: (Int) -> Unit,
     onLoggedOut: () -> Unit,
     detailViewModel: HewanDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
     authViewModel: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val state by detailViewModel.uiState.collectAsStateWithLifecycle()
+
+    // Muat data setiap kali layar tampil (pertama kali dan setelah kembali dari Ubah)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        detailViewModel.loadDetail()
+    }
 
     // Token ditolak server: hapus sesi, kembali ke Login
     LaunchedEffect(state.sessionExpired) {
@@ -67,7 +75,7 @@ fun HewanDetailScreen(
         ) {
             val hewan = state.hewan
             when {
-                state.isLoading -> {
+                state.isLoading && hewan == null -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
                 hewan == null -> {
@@ -112,7 +120,22 @@ fun HewanDetailScreen(
                                 DetailRow("ID", hewan.id.toString())
                             }
                         }
-                        // Tombol Ubah dan Hapus ditambahkan di langkah berikutnya
+
+                        // Pesan bila muat ulang gagal, data lama tetap ditampilkan
+                        state.errorMessage?.let {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(text = it, color = MaterialTheme.colorScheme.error)
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Button(
+                            onClick = { onEdit(hewan.id) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Ubah")
+                        }
+                        // Tombol Hapus ditambahkan di langkah berikutnya
                     }
                 }
             }

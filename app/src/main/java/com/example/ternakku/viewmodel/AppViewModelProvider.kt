@@ -26,7 +26,10 @@ object AppViewModelProvider {
             )
         }
         initializer {
-            HewanFormViewModel(ternakApplication().container.hewanRepository)
+            HewanFormViewModel(
+                this.createSavedStateHandle(),
+                ternakApplication().container.hewanRepository
+            )
         }
     }
 }

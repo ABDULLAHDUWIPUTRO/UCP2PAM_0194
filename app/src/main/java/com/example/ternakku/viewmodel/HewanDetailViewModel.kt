@@ -30,9 +30,6 @@ class HewanDetailViewModel(
     private val _uiState = MutableStateFlow(HewanDetailUiState())
     val uiState: StateFlow<HewanDetailUiState> = _uiState.asStateFlow()
 
-    init {
-        loadDetail()
-    }
 
     fun loadDetail() {
         viewModelScope.launch {
