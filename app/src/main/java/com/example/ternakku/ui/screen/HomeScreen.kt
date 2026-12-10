@@ -13,12 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,7 +31,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -52,6 +57,7 @@ fun HomeScreen(
 ) {
     val username by authViewModel.username.collectAsStateWithLifecycle()
     val state by hewanViewModel.uiState.collectAsStateWithLifecycle()
+    val focusManager = LocalFocusManager.current
 
     // Muat data setiap kali layar ini tampil (pertama kali dan saat kembali dari layar lain)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -87,6 +93,36 @@ fun HomeScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
+
+            // Kolom pencarian hanya muncul bila sudah ada data untuk dicari
+            if (state.hewanList.isNotEmpty()) {
+                OutlinedTextField(
+                    value = state.searchQuery,
+                    onValueChange = hewanViewModel::onSearchChange,
+                    label = { Text("Cari nama atau jenis") },
+                    singleLine = true,
+                    trailingIcon = {
+                        if (state.searchQuery.isNotEmpty()) {
+                            TextButton(onClick = { hewanViewModel.onSearchChange("") }) {
+                                Text("Bersihkan")
+                            }
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                )
+
+                if (state.searchQuery.isNotBlank()) {
+                    Text(
+                        text = "Ditemukan ${state.filteredList.size} dari ${state.hewanList.size} hewan",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
+            }
 
             // Gagal memuat ulang, tapi data lama masih ditampilkan
             if (state.errorMessage != null && state.hewanList.isNotEmpty()) {
@@ -126,19 +162,31 @@ fun HomeScreen(
                     state.hewanList.isEmpty() -> {
                         Text(
                             text = "Belum ada data hewan. Tekan Tambah untuk membuat.",
-                            modifier = Modifier.align(Alignment.Center)
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(24.dp)
                         )
                     }
                     else -> {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(state.hewanList, key = { it.id }) { hewan ->
-                                HewanCard(hewan) { onHewanClick(hewan.id) }
+                        val shown = state.filteredList
+                        if (shown.isEmpty()) {
+                            Text(
+                                text = "Tidak ada hewan yang cocok dengan \"${state.searchQuery.trim()}\"",
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .padding(24.dp)
+                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(
+                                    start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(shown, key = { it.id }) { hewan ->
+                                    HewanCard(hewan) { onHewanClick(hewan.id) }
+                                }
                             }
                         }
                     }

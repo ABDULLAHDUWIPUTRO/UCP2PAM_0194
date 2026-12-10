@@ -21,3 +21,4 @@ Backend ada di branch `backend`.
 - [x] Langkah 15: Layar tambah hewan (Create) dengan validasi formulir; daftar otomatis dimuat ulang saat kembali ke Beranda.
 - [x] Langkah 16: Fitur ubah hewan (Update): formulir dipakai ulang dengan data lama terisi, serta tanggal lahir bisa dikosongkan.
 - [x] Langkah 17: Fitur hapus hewan (Delete) dengan dialog konfirmasi dan penanganan error.
+- [x] Langkah 18: Fitur Search: pencarian hewan berdasarkan nama atau jenis di daftar (disaring di aplikasi karena backend tidak punya endpoint pencarian).
