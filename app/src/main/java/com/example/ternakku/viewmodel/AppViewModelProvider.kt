@@ -15,7 +15,10 @@ object AppViewModelProvider {
         initializer {
             AuthViewModel(ternakApplication().container.authRepository)
         }
-        // ViewModel hewan ditambahkan di langkah berikutnya
+        initializer {
+            HewanListViewModel(ternakApplication().container.hewanRepository)
+        }
+        // ViewModel tambah/ubah/detail ditambahkan di langkah berikutnya
     }
 }
 

@@ -16,3 +16,4 @@ Backend ada di branch `backend`.
 - [x] Langkah 10: Layar Login dengan Jetpack Compose dibuat dan terhubung ke AuthViewModel (validasi, loading, pesan error).
 - [x] Langkah 11: Layar Register dibuat dengan validasi lokal dan penanganan error dari backend.
 - [x] Langkah 12: Navigation Compose (Login, Register, Beranda), auto-login dari token tersimpan, dan logout dasar.
+- [x] Langkah 13: Layar daftar hewan (Read) dengan HewanListViewModel, status loading, error, dan data kosong.
