@@ -45,6 +45,7 @@ import com.example.ternakku.ui.util.formatRupiah
 import com.example.ternakku.viewmodel.AppViewModelProvider
 import com.example.ternakku.viewmodel.AuthViewModel
 import com.example.ternakku.viewmodel.HewanListViewModel
+import androidx.compose.material3.LinearProgressIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,6 +89,9 @@ fun HomeScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
+            if (state.isLoading && state.hewanList.isNotEmpty()) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
             Text(
                 text = "Halo, ${username ?: "-"}",
                 style = MaterialTheme.typography.titleMedium,
