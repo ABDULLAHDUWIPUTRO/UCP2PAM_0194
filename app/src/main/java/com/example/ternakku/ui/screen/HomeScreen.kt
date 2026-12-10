@@ -35,11 +35,13 @@ import com.example.ternakku.ui.util.formatRupiah
 import com.example.ternakku.viewmodel.AppViewModelProvider
 import com.example.ternakku.viewmodel.AuthViewModel
 import com.example.ternakku.viewmodel.HewanListViewModel
+import androidx.compose.foundation.clickable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onLoggedOut: () -> Unit,
+    onHewanClick: (Int) -> Unit,
     authViewModel: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory),
     hewanViewModel: HewanListViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
@@ -121,7 +123,7 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             items(state.hewanList, key = { it.id }) { hewan ->
-                                HewanCard(hewan)
+                                HewanCard(hewan) { onHewanClick(hewan.id) }
                             }
                         }
                     }
@@ -131,9 +133,14 @@ fun HomeScreen(
     }
 }
 
+
+
 @Composable
-private fun HewanCard(hewan: Hewan) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun HewanCard(hewan: Hewan, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

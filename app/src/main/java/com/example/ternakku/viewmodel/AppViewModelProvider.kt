@@ -1,6 +1,7 @@
 package com.example.ternakku.viewmodel
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -18,7 +19,13 @@ object AppViewModelProvider {
         initializer {
             HewanListViewModel(ternakApplication().container.hewanRepository)
         }
-        // ViewModel tambah/ubah/detail ditambahkan di langkah berikutnya
+        initializer {
+            HewanDetailViewModel(
+                this.createSavedStateHandle(),
+                ternakApplication().container.hewanRepository
+            )
+        }
+        // ViewModel tambah/ubah ditambahkan di langkah berikutnya
     }
 }
 

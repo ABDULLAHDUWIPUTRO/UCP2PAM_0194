@@ -4,8 +4,11 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.example.ternakku.ui.screen.HewanDetailScreen
 import com.example.ternakku.ui.screen.HomeScreen
 import com.example.ternakku.ui.screen.LoginScreen
 import com.example.ternakku.ui.screen.RegisterScreen
@@ -17,12 +20,18 @@ fun AppNavHost(
 ) {
     val context = LocalContext.current
 
+    // Kembali ke Login dan hapus seluruh back stack
+    val goToLogin: () -> Unit = {
+        navController.navigate(Routes.LOGIN) {
+            popUpTo(navController.graph.id) { inclusive = true }
+        }
+    }
+
     NavHost(navController = navController, startDestination = startDestination) {
 
         composable(Routes.LOGIN) {
             LoginScreen(
                 onLoginSuccess = {
-                    // Hapus layar Login dari back stack agar tombol Back tidak kembali ke sana
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
@@ -43,11 +52,18 @@ fun AppNavHost(
 
         composable(Routes.HOME) {
             HomeScreen(
-                onLoggedOut = {
-                    navController.navigate(Routes.LOGIN) {
-                        popUpTo(Routes.HOME) { inclusive = true }
-                    }
-                }
+                onLoggedOut = goToLogin,
+                onHewanClick = { id -> navController.navigate(Routes.detail(id)) }
+            )
+        }
+
+        composable(
+            route = Routes.DETAIL,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) {
+            HewanDetailScreen(
+                onBack = { navController.popBackStack() },
+                onLoggedOut = goToLogin
             )
         }
     }
