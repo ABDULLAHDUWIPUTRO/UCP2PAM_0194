@@ -66,6 +66,10 @@ fun AppNavHost(
             HewanDetailScreen(
                 onBack = { navController.popBackStack() },
                 onEdit = { id -> navController.navigate(Routes.edit(id)) },
+                onDeleted = {
+                    Toast.makeText(context, "Data hewan berhasil dihapus", Toast.LENGTH_SHORT).show()
+                    navController.popBackStack()
+                },
                 onLoggedOut = goToLogin
             )
         }
