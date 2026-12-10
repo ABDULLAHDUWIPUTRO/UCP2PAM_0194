@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.ternakku.ui.screen.HewanDetailScreen
+import com.example.ternakku.ui.screen.HewanFormScreen
 import com.example.ternakku.ui.screen.HomeScreen
 import com.example.ternakku.ui.screen.LoginScreen
 import com.example.ternakku.ui.screen.RegisterScreen
@@ -53,7 +54,8 @@ fun AppNavHost(
         composable(Routes.HOME) {
             HomeScreen(
                 onLoggedOut = goToLogin,
-                onHewanClick = { id -> navController.navigate(Routes.detail(id)) }
+                onHewanClick = { id -> navController.navigate(Routes.detail(id)) },
+                onAddClick = { navController.navigate(Routes.ADD) }
             )
         }
 
@@ -63,6 +65,17 @@ fun AppNavHost(
         ) {
             HewanDetailScreen(
                 onBack = { navController.popBackStack() },
+                onLoggedOut = goToLogin
+            )
+        }
+
+        composable(Routes.ADD) {
+            HewanFormScreen(
+                onBack = { navController.popBackStack() },
+                onSaved = {
+                    Toast.makeText(context, "Data hewan berhasil ditambahkan", Toast.LENGTH_SHORT).show()
+                    navController.popBackStack()
+                },
                 onLoggedOut = goToLogin
             )
         }

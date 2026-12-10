@@ -5,6 +5,7 @@ object Routes {
     const val REGISTER = "register"
     const val HOME = "home"
     const val DETAIL = "detail/{id}"
+    const val ADD = "tambah"
 
     fun detail(id: Int) = "detail/$id"
 }

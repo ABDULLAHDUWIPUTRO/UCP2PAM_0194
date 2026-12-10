@@ -18,3 +18,4 @@ Backend ada di branch `backend`.
 - [x] Langkah 12: Navigation Compose (Login, Register, Beranda), auto-login dari token tersimpan, dan logout dasar.
 - [x] Langkah 13: Layar daftar hewan (Read) dengan HewanListViewModel, status loading, error, dan data kosong.
 - [x] Langkah 14: Layar detail hewan (Read by ID) dengan navigasi dari daftar.
+- [x] Langkah 15: Layar tambah hewan (Create) dengan validasi formulir; daftar otomatis dimuat ulang saat kembali ke Beranda.

@@ -25,7 +25,9 @@ object AppViewModelProvider {
                 ternakApplication().container.hewanRepository
             )
         }
-        // ViewModel tambah/ubah ditambahkan di langkah berikutnya
+        initializer {
+            HewanFormViewModel(ternakApplication().container.hewanRepository)
+        }
     }
 }
 

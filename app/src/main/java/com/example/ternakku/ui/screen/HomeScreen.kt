@@ -1,8 +1,10 @@
 package com.example.ternakku.ui.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.data.model.Hewan
@@ -35,18 +40,23 @@ import com.example.ternakku.ui.util.formatRupiah
 import com.example.ternakku.viewmodel.AppViewModelProvider
 import com.example.ternakku.viewmodel.AuthViewModel
 import com.example.ternakku.viewmodel.HewanListViewModel
-import androidx.compose.foundation.clickable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onLoggedOut: () -> Unit,
     onHewanClick: (Int) -> Unit,
+    onAddClick: () -> Unit,
     authViewModel: AuthViewModel = viewModel(factory = AppViewModelProvider.Factory),
     hewanViewModel: HewanListViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val username by authViewModel.username.collectAsStateWithLifecycle()
     val state by hewanViewModel.uiState.collectAsStateWithLifecycle()
+
+    // Muat data setiap kali layar ini tampil (pertama kali dan saat kembali dari layar lain)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hewanViewModel.loadHewan()
+    }
 
     // Token ditolak server (kedaluwarsa/tidak valid): hapus sesi, kembali ke Login
     LaunchedEffect(state.sessionExpired) {
@@ -62,6 +72,9 @@ fun HomeScreen(
                     TextButton(onClick = { authViewModel.logout(onLoggedOut) }) { Text("Keluar") }
                 }
             )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(onClick = onAddClick) { Text("Tambah") }
         }
     ) { innerPadding ->
         Column(
@@ -112,14 +125,16 @@ fun HomeScreen(
                     }
                     state.hewanList.isEmpty() -> {
                         Text(
-                            text = "Belum ada data hewan",
+                            text = "Belum ada data hewan. Tekan Tambah untuk membuat.",
                             modifier = Modifier.align(Alignment.Center)
                         )
                     }
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                            contentPadding = PaddingValues(
+                                start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp
+                            ),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             items(state.hewanList, key = { it.id }) { hewan ->
@@ -133,14 +148,13 @@ fun HomeScreen(
     }
 }
 
-
-
 @Composable
 private fun HewanCard(hewan: Hewan, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)) {
+            .clickable { onClick() }
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
